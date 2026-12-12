@@ -34,6 +34,16 @@
             tapping-term-ms = <800>;
             bindings = <&rgb_pro>, <&rgb_pro>;
         };
+
+        /* Clear the selected BT profile only on a long press, so a stray
+         * tap can't wipe a pairing. Tap does nothing. */
+        btclr: btclr {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <1000>;
+            bindings = <&bt>, <&none>;
+        };
     };
 
     keymap {
@@ -53,7 +63,7 @@
         lower_layer {
             bindings = <
     &trans       &trans       &trans       &kp C_AL_CALC &kp C_MUTE   &kp C_VOL_DN &kp C_VOL_UP &kp C_PREV &kp C_PAUSE &kp C_NEXT &kp PG_UP           &kp PG_DN           &kp HOME            &kp END
-    &out OUT_TOG &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2  &bt BT_SEL 3 &bt BT_SEL 4 &trans       &trans     &trans      &trans     &bt BT_CLR          &rgb_pro RGBP_SPD 0 &rgb_pro RGBP_SPI 0 &trans
+    &out OUT_TOG &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2  &bt BT_SEL 3 &bt BT_SEL 4 &trans       &trans     &trans      &trans     &btclr BT_CLR 0      &rgb_pro RGBP_SPD 0 &rgb_pro RGBP_SPI 0 &trans
     &trans       &trans       &trans       &trans        &trans       &trans       &trans       &trans     &trans      &trans     &trans              &trans              &trans              &trans
     &trans       &trans       &kp K_SLEEP  &trans        &rgbfav RGBP_FCL RGBP_FSV &trans       &trans       &trans     &trans      &trans     &trans              &rgb_pro RGBP_DIR 0 &rgb_pro RGBP_RND 0 &trans
     &studio_unlock &trans     &trans       &trans        &trans       &trans       &trans       &trans     &trans      &trans     &trans              &rgb_pro RGBP_EFR 0 &rgb_pro RGBP_BRI 0 &rgb_pro RGBP_EFF 0
