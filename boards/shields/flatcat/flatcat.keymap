@@ -18,8 +18,8 @@
 #define RGBP_SPD 10
 #define RGBP_RND 11   /* random effect now */
 #define RGBP_DIR 12   /* reverse direction */
-#define RGBP_FSV 15   /* save favourite pattern */
-#define RGBP_FCL 16   /* clear favourite pattern */
+#define RGBP_FSV 17   /* save favourite pattern */
+#define RGBP_FCL 18   /* clear favourite pattern */
 
 #define DEFAULT 0
 #define LOWER   1
