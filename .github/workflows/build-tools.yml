@@ -1,0 +1,12 @@
+name: Build tools
+
+# flatcat-bridge-debug and settings-reset are only needed when something goes
+# wrong, so they are not built on every push. Run this by hand from Actions.
+on: [workflow_dispatch]
+
+jobs:
+  build:
+    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@main
+    with:
+      build_matrix_path: build-tools.yaml
+      archive_name: firmware-tools

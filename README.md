@@ -10,16 +10,20 @@ This repository is both a **ZMK keyboard module** (it defines the `flatcat` and
 
 ## Firmware images
 
-Every push builds these artifacts (see the run's **Artifacts** in Actions):
+Firmware artifacts (see the run's **Artifacts** in Actions):
 
 | Artifact               | Flash it on  | What it is                                               |
 |------------------------|--------------|----------------------------------------------------------|
 | `flatcat`              | the keyboard | The keyboard firmware. Always needed.                    |
 | `flatcat-bridge`       | the dongle   | Bluetooth-to-USB receiver, with Windows Dynamic Lighting. |
-| `flatcat-bridge-debug` | the dongle   | Same receiver with a USB serial log, for troubleshooting. |
-| `settings-reset`       | either       | Erases stored settings and Bluetooth bonds.              |
+| `flatcat-bridge-debug` | the dongle   | Same receiver with a USB serial log, for troubleshooting. Built on demand (see below). |
+| `settings-reset`       | either       | Erases stored settings and Bluetooth bonds. Built on demand (see below). |
 
 To flash: double-tap reset to get the `NICENANO` drive, then copy the `.uf2`.
+
+Every push builds only `flatcat` and `flatcat-bridge`. The two troubleshooting
+images are built on demand: **Actions → Build tools → Run workflow**, then
+download `firmware-tools` from that run (matrix in `build-tools.yaml`).
 
 ## Requirements
 
