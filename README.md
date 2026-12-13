@@ -47,7 +47,10 @@ To flash: double-tap reset to get the `NICENANO` drive, then copy the `.uf2`.
 - **A favourite lighting pattern per profile**, restored when you switch to
   it. Without one, a random effect and colour every time the keyboard wakes
   from idle.
-- The lights fade out over 2 s before switching off when idle.
+- The lights fade out over 2 s before switching off when idle, and come back
+  as a ripple from the key you press.
+- Through the dongle, the lights switch off while the PC sleeps and come back
+  when it wakes.
 - Battery reporting to the host.
 - Full N-key rollover (NKRO) over USB, Bluetooth and the dongle.
 
@@ -115,14 +118,19 @@ The **CAPS** key flashes purple twice, then pauses, while caps lock is on.
 - **Blinking red:** battery at or below 15 % and not on USB.
 - **Breathing slowly:** on USB power (charging), in the battery colour (red to
   green by level).
+- **Solid green:** on USB power and full.
 
 While charging, the cell voltage reads close to full whatever the real charge
-(the TP4056 status pins are not wired), so on USB the battery colours show an
-estimate: the level before plugging in, rising at the charger's rate for the
-5000 mAh cell and the 1.2 kΩ RPROG (1000 mA), about 6½ h from empty to full.
-Change `CONFIG_RGB_PRO_BATTERY_CAPACITY_MAH` / `CONFIG_RGB_PRO_BATTERY_CHARGE_RPROG_OHM`
-in `config/flatcat.conf` if the battery or resistor changes. The level Windows
-or a phone shows over Bluetooth is ZMK's own reading.
+(the TP4056 status pins are not wired), so the keyboard reports an estimate on
+USB power: the level before plugging in, rising at the charger's rate, never
+above the voltage reading. This is the level everything sees: the lighting
+and the battery level Windows or a phone shows over Bluetooth. It comes from
+the `vbatt_est` node in `boards/shields/flatcat/flatcat.overlay`
+(`zmk,battery-charge-estimate`, driver in `drivers/battery/`), set for the
+5000 mAh cell and the 1.2 kΩ RPROG (1000 mA): about 6½ h from empty to full.
+Change `capacity-mah` / `rprog-ohms` there if the battery or resistor changes.
+The model charges at ~90 % of the current up to 80 % and at half the rate
+after that; the keyboard's own draw while charging is not subtracted.
 
 ### Output and Bluetooth: hold **LOWER**
 
@@ -195,6 +203,15 @@ the stored keyboard and pairs by name once more.
   keyboard.
 - No lighting of its own: lighting runs on the keyboard; the dongle only
   forwards Windows' colours.
+
+### PC asleep: lights off
+
+When the PC suspends the dongle's USB port (sleep), the dongle tells the
+keyboard, and while the dongle's profile is the selected output the keyboard
+turns its lights off. They come back, with the wake ripple, when the PC
+wakes, for example from a key press through the dongle. Turn it off with
+`CONFIG_RGB_PRO_HOST_SLEEP_OFF=n` in `config/flatcat.conf`. Needs both
+firmwares from this version; an older keyboard just ignores the message.
 
 ### Waking the PC
 

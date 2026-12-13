@@ -81,7 +81,8 @@ static atomic_t ready;                /* lamp service found on this link */
 
 static struct rgbp_lr_rgb sent[LAMP_COUNT]; /* what the keyboard already has */
 static bool sent_valid;
-static int sent_autonomous = -1;      /* -1: keyboard state unknown */
+static int sent_control = -1;         /* CONTROL byte the keyboard has, -1: unknown */
+static atomic_t host_asleep;          /* the PC suspended our USB port */
 
 /* ---- Connection parameters ----
  * The keyboard asks (5 s after connecting) for a peripheral latency of 30: it
@@ -316,12 +317,26 @@ static int lamp_usb_init(void) {
 }
 SYS_INIT(lamp_usb_init, APPLICATION, CONFIG_ZMK_USB_HID_INIT_PRIORITY);
 
-/* Unplugged from the PC: back to autonomous, as the keyboard does on USB. */
+/* PC asleep (USB suspended): tell the keyboard, which turns its lights off.
+ * Unplugged from the PC: back to autonomous, as the keyboard does on USB. */
 static int lamp_usb_listener(const zmk_event_t *eh) {
     const struct zmk_usb_conn_state_changed *ev = as_zmk_usb_conn_state_changed(eh);
-    if (!ev || ev->conn_state != ZMK_USB_CONN_NONE) {
+    if (!ev) {
         return ZMK_EV_EVENT_BUBBLE;
     }
+
+    /* ZMK raises this on every USB status change, suspend and resume
+     * included, but folds suspend into ZMK_USB_CONN_HID: ask the status. */
+    bool asleep = zmk_usb_get_status() == USB_DC_SUSPEND;
+    if (atomic_set(&host_asleep, asleep) != asleep) {
+        LOG_INF("PC %s", asleep ? "asleep" : "awake");
+        kick();
+    }
+
+    if (ev->conn_state != ZMK_USB_CONN_NONE) {
+        return ZMK_EV_EVENT_BUBBLE;
+    }
+    atomic_set(&host_asleep, 0);
 
     k_spinlock_key_t key = k_spin_lock(&la_lock);
     autonomous = true;
@@ -349,7 +364,7 @@ static void tx_handler(struct k_work *work) {
         }
         atomic_set(&ready, 0);
         sent_valid = false;
-        sent_autonomous = -1;
+        sent_control = -1;
         lowlat_applied = -1;
         return;
     }
@@ -402,14 +417,15 @@ static void tx_handler(struct k_work *work) {
         s = next;
     }
 
-    if (sent_autonomous != (int)auto_now) {
-        uint8_t v = auto_now ? 1 : 0;
+    uint8_t v = (auto_now ? RGBP_LR_CTRL_AUTONOMOUS : 0) |
+                (atomic_get(&host_asleep) ? RGBP_LR_CTRL_HOST_ASLEEP : 0);
+    if (sent_control != (int)v) {
         int err = bt_gatt_write_without_response(lamp_conn, control_handle, &v, 1, false);
         if (err) {
             k_work_reschedule_for_queue(&bridge_tx_q, &tx_work, K_MSEC(10));
             return;
         }
-        sent_autonomous = auto_now;
+        sent_control = v;
     }
 }
 
@@ -552,7 +568,7 @@ static void start_handler(struct k_work *work) {
     lamp_conn = conn;
     atomic_set(&ready, 0);
     sent_valid = false;
-    sent_autonomous = -1;
+    sent_control = -1;
     lowlat_applied = -1;
 
     /* Larger writes: up to 19 lamps each instead of 5. */

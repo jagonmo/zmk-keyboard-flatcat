@@ -1,3 +1,13 @@
+config ZMK_BATTERY_CHARGE_ESTIMATE
+    bool "Battery level estimate while charging"
+    default y
+    depends on DT_HAS_ZMK_BATTERY_CHARGE_ESTIMATE_ENABLED
+    depends on SENSOR && ZMK_USB
+    help
+      Driver for zmk,battery-charge-estimate: wraps the voltage battery
+      sensor and, on USB power, reports an estimated level instead of the
+      inflated voltage reading. Point zmk,battery at it.
+
 # BLE (HID over GATT) to USB bridge for the dongle. Off unless a shield turns it on.
 
 menuconfig ZMK_BT_BRIDGE

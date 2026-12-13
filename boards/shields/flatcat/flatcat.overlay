@@ -8,7 +8,7 @@
         zmk,kscan            = &kscan0;
         zmk,physical-layout  = &physical_layout0;
         zmk,underglow        = &led_strip;
-        zmk,battery          = &vbatt;
+        zmk,battery          = &vbatt_est;
     };
 
     /* GPIO-controlled regulator powering the WS2812 strip (P0.29).
@@ -175,6 +175,16 @@
         io-channels  = <&adc 2>;
         output-ohms  = <2000000>;
         full-ohms    = <(2000000 + 806000)>;
+    };
+
+    /* What ZMK reports (Bluetooth battery level, RGB overlays): vbatt, with
+     * an estimate while charging, since the voltage reads high then.
+     * 5000 mAh cell, TP4056 RPROG 1.2 kOhm = 1000 mA. */
+    vbatt_est: vbatt_est {
+        compatible   = "zmk,battery-charge-estimate";
+        battery      = <&vbatt>;
+        capacity-mah = <5000>;
+        rprog-ohms   = <1200>;
     };
 };
 

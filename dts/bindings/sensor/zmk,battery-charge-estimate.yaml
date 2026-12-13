@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: MIT
+
+description: |
+  Battery level with a charging estimate. Wraps a voltage-based battery
+  sensor (e.g. zmk,battery-voltage-divider). Off USB it passes the level
+  through. On USB power the cell voltage reads high while the charger pushes
+  current, so it reports the last level read before plugging in, rising at
+  the charger's rate (TP4056: I = 1200 V / RPROG), never above the voltage
+  reading. Point the zmk,battery chosen node at this one so Bluetooth
+  battery reporting and the RGB overlays all see the estimate.
+
+compatible: "zmk,battery-charge-estimate"
+
+properties:
+  battery:
+    type: phandle
+    required: true
+    description: The battery sensor that measures the cell voltage.
+
+  capacity-mah:
+    type: int
+    required: true
+    description: Installed battery capacity in mAh.
+
+  rprog-ohms:
+    type: int
+    required: true
+    description: |
+      TP4056 RPROG resistor in ohms. Charge current = 1200 V / RPROG
+      (1200 ohm = 1000 mA, 2000 ohm = 580 mA, 10000 ohm = 130 mA).
