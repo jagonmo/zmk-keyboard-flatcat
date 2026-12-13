@@ -26,8 +26,8 @@ To flash: double-tap reset to get the `NICENANO` drive, then copy the `.uf2`.
 - **Keyboard:** the FlatCat with its nRF52840 controller.
 - **Dongle (optional):** a nice!nano v2 (or another board that builds as
   `nice_nano//zmk`) plugged into the PC.
-- **zmk-pro-rgb from its `dongle` branch.** `config/west.yml` already points
-  there; that branch has the Bluetooth LampArray receiver the keyboard uses.
+- **zmk-pro-rgb** (`main`). `config/west.yml` already points there; it has
+  the Bluetooth LampArray receiver the keyboard uses.
 - **Windows Dynamic Lighting (optional):** Windows 11 with Dynamic Lighting
   (Settings → Personalization → Dynamic Lighting).
 - No local toolchain: everything builds on GitHub Actions.
@@ -37,11 +37,17 @@ To flash: double-tap reset to get the `NICENANO` drive, then copy the `.uf2`.
 ### Keyboard
 
 - 79 keys, 6×14 matrix.
-- **Per-key RGB:** 36 effects via [zmk-pro-rgb](https://github.com/jagonmo/zmk-pro-rgb).
-- Bluetooth with 5 device profiles, plus USB.
-- Status indicators drawn over the effects: caps lock, output mode, Bluetooth
-  profiles and battery.
-- A random effect and colour every time the keyboard wakes from idle.
+- **Per-key RGB:** 37 effects via [zmk-pro-rgb](https://github.com/jagonmo/zmk-pro-rgb),
+  including Heat Zone, an area heatmap that heats up the more you type.
+- Bluetooth with 5 device profiles, plus USB. Tap a profile key to select it,
+  hold it to clear it.
+- Status indicators drawn over the effects: caps lock, low battery and
+  charging (always visible), output mode, Bluetooth profiles and battery
+  level (on LOWER).
+- **A favourite lighting pattern per profile**, restored when you switch to
+  it. Without one, a random effect and colour every time the keyboard wakes
+  from idle.
+- The lights fade out over 2 s before switching off when idle.
 - Battery reporting to the host.
 - Full N-key rollover (NKRO) over USB, Bluetooth and the dongle.
 
@@ -72,6 +78,27 @@ To flash: double-tap reset to get the `NICENANO` drive, then copy the `.uf2`.
 | `RGBP_BRD` | Brightness down |
 | `RGBP_SPI` | Speed up        |
 | `RGBP_SPD` | Speed down      |
+| `RGBP_DIR` | Reverse direction |
+| `RGBP_RND` | Random effect now |
+
+### Favourite pattern: **LOWER + F**
+
+- **Tap:** saves what is showing now (effect, colour, brightness, speed,
+  direction) as the favourite of the **selected output**. The board blinks
+  green twice.
+- **Hold 0.8 s:** forgets that output's favourite. The board blinks red twice.
+
+Each Bluetooth profile and USB has its own favourite, so the PC behind the
+dongle, a phone and a laptop can each have their own look. The favourite of
+the selected output comes back when you switch to it, at power-on and after
+every idle wake (instead of the random effect). Outputs without a favourite
+keep whatever is showing.
+
+## Bluetooth profiles: **LOWER + 1–5**
+
+- **Tap:** select that profile.
+- **Hold 1 s:** select that profile and clear its pairing, leaving the slot
+  free and open for a new device.
 
 ## Status indicators
 
@@ -83,19 +110,25 @@ effects dimmed.
 
 The **CAPS** key flashes purple twice, then pauses, while caps lock is on.
 
+### Battery on ESC: always visible
+
+- **Blinking red:** battery at or below 15 % and not on USB.
+- **Breathing slowly:** on USB power (charging), in the battery colour (red to
+  green by level).
+
 ### Output and Bluetooth: hold **LOWER**
 
 | Key     | Meaning      | Colour                             |
 |---------|--------------|------------------------------------|
-| `` ` `` | Output mode  | Solid blue = BLE · Solid red = USB |
+| `` ` `` | Output mode  | Solid blue = BLE · Solid red = USB · Solid purple = dongle · Blinking purple = dongle profile chosen but not connected |
 | `1`–`5` | Profiles 1–5 | See below                          |
 
 The **active** profile shows its live state:
 
 | State                          | Colour         |
 |--------------------------------|----------------|
-| Connected                      | Solid blue     |
-| Paired, currently disconnected | Blinking blue  |
+| Connected                      | Solid blue (purple for the dongle) |
+| Paired, currently disconnected | Blinking blue (purple for the dongle) |
 | No device paired               | Blinking green |
 | Not the active profile         | Dim white      |
 
@@ -103,9 +136,14 @@ The **active** profile shows its live state:
 > private to `app/src/ble.c`, so a module can only read the active profile's
 > state.
 
+The keyboard recognises the dongle's profile by the dongle's address, which
+it learns the first time the dongle connects with this firmware and keeps in
+flash.
+
 ### Battery: hold **LOWER**
 
-**ESC to F9** (10 keys) form a battery gauge. The bar fills in proportion to
+The first 15 keys (**ESC** through **PSCRN**, then `` ` ``) form a battery
+gauge; it breathes while on USB power. The bar fills in proportion to
 the charge; at or below 15 % it is pure red, and above that its colour sweeps
 from red to green at 100 %.
 
@@ -115,7 +153,7 @@ from red to green at 100 %.
 
 1. Flash `flatcat-bridge` on the nice!nano and plug it into the PC.
 2. On the keyboard, select a **free** Bluetooth profile (`LOWER` + one of the
-   profile keys; clear it with `BT_CLR` first if it was used before).
+   profile keys; if it was used before, hold the key 1 s to clear it).
 3. The dongle finds the keyboard by name ("FlatCat"), pairs, and stores the
    keyboard's address. From then on it only talks to that keyboard.
 
@@ -124,7 +162,7 @@ device. The other four profiles keep working with phones, tablets or other PCs.
 
 ### If the keyboard forgets the dongle
 
-Clearing the dongle's profile (`BT_CLR`) or wiping the keyboard's memory is
+Clearing the dongle's profile (holding its profile key) or wiping the keyboard's memory is
 fine: the dongle sees that the keyboard no longer has the key, drops its own
 copy and pairs again with the **same** keyboard. Select a free profile on the
 keyboard and wait a few seconds. The keyboard's address is its chip's factory
@@ -303,15 +341,21 @@ CONFIG_RGB_PRO_CAPS_KEY=42            # CAPS
 CONFIG_RGB_PRO_STATUS_OUT_KEY=14      # `
 CONFIG_RGB_PRO_STATUS_BT_KEY_BASE=15  # 1 .. 5
 CONFIG_RGB_PRO_BATTERY_KEY_START=0    # ESC
-CONFIG_RGB_PRO_BATTERY_KEY_COUNT=10   # ESC .. F9
+CONFIG_RGB_PRO_BATTERY_KEY_COUNT=15   # ESC .. PSCRN, `
+CONFIG_RGB_PRO_BATTERY_LOW_KEY=0      # ESC: blinks red at <= 15 %
+CONFIG_RGB_PRO_BATTERY_CHARGE_KEY=0   # ESC: breathes on USB power
 ```
+
+`CONFIG_RGB_PRO_IDLE_FADE_MS=2000` sets the idle fade-out (0 = switch off at
+once).
 
 Num lock and scroll lock indicators are available but off; uncomment them in
 `config/flatcat.conf` and set their key positions to use them.
 
 Set `CONFIG_RGB_PRO_STATUS_OVERLAY=n` or `CONFIG_RGB_PRO_BATTERY_INDICATOR=n`
-to turn an indicator off, and `CONFIG_RGB_PRO_RANDOM_ON_WAKE=n` to keep the
-same effect after waking. See the
+to turn an indicator off (likewise `CONFIG_RGB_PRO_BATTERY_LOW_WARN=n` and
+`CONFIG_RGB_PRO_BATTERY_CHARGE_INDICATOR=n`), and
+`CONFIG_RGB_PRO_RANDOM_ON_WAKE=n` to keep the same effect after waking. See the
 [zmk-pro-rgb docs](https://github.com/jagonmo/zmk-pro-rgb) for the full list.
 
 ### Dongle (`config/flatcatbridge.conf`)
