@@ -116,6 +116,14 @@ The **CAPS** key flashes purple twice, then pauses, while caps lock is on.
 - **Breathing slowly:** on USB power (charging), in the battery colour (red to
   green by level).
 
+While charging, the cell voltage reads close to full whatever the real charge
+(the TP4056 status pins are not wired), so on USB the battery colours show an
+estimate: the level before plugging in, rising at the charger's rate for the
+5000 mAh cell and the 1.2 kΩ RPROG (1000 mA), about 6½ h from empty to full.
+Change `CONFIG_RGB_PRO_BATTERY_CAPACITY_MAH` / `CONFIG_RGB_PRO_BATTERY_CHARGE_RPROG_OHM`
+in `config/flatcat.conf` if the battery or resistor changes. The level Windows
+or a phone shows over Bluetooth is ZMK's own reading.
+
 ### Output and Bluetooth: hold **LOWER**
 
 | Key     | Meaning      | Colour                             |
