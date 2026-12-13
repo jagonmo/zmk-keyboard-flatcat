@@ -41,8 +41,11 @@ download `firmware-tools` from that run (matrix in `build-tools.yaml`).
 ### Keyboard
 
 - 79 keys, 6×14 matrix.
-- **Per-key RGB:** 37 effects via [zmk-pro-rgb](https://github.com/jagonmo/zmk-pro-rgb),
+- **Per-key RGB:** 40 effects via [zmk-pro-rgb](https://github.com/jagonmo/zmk-pro-rgb),
   including Heat Zone, an area heatmap that heats up the more you type.
+  `RGBP_EFF` goes through them grouped by style (calm, gradients, rainbows,
+  particles, typing), changes cross-fade, and brightness is gamma-corrected
+  so each step looks even.
 - Bluetooth with 5 device profiles, plus USB. Tap a profile key to select it,
   hold it to clear it.
 - Status indicators drawn over the effects: caps lock, low battery and
