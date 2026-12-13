@@ -142,7 +142,7 @@ flash.
 
 ### Battery: hold **LOWER**
 
-The first 15 keys (**ESC** through **PSCRN**, then `` ` ``) form a battery
+The top row, **ESC** through **PSCRN** plus **DEL** (15 keys), forms a battery
 gauge; it breathes while on USB power. The bar fills in proportion to
 the charge; at or below 15 % it is pure red, and above that its colour sweeps
 from red to green at 100 %.
@@ -341,7 +341,7 @@ CONFIG_RGB_PRO_CAPS_KEY=42            # CAPS
 CONFIG_RGB_PRO_STATUS_OUT_KEY=14      # `
 CONFIG_RGB_PRO_STATUS_BT_KEY_BASE=15  # 1 .. 5
 CONFIG_RGB_PRO_BATTERY_KEY_START=0    # ESC
-CONFIG_RGB_PRO_BATTERY_KEY_COUNT=15   # ESC .. PSCRN, `
+CONFIG_RGB_PRO_BATTERY_KEY_LIST="0,1,2,3,4,5,6,7,8,9,10,11,12,13,27"  # ESC .. PSCRN, DEL
 CONFIG_RGB_PRO_BATTERY_LOW_KEY=0      # ESC: blinks red at <= 15 %
 CONFIG_RGB_PRO_BATTERY_CHARGE_KEY=0   # ESC: breathes on USB power
 ```
