@@ -1,17 +1,25 @@
 /*
  * FlatCat LED map for the zmk-pro-rgb module.
  *
- * Fill each grid the way you look at the keyboard from above.
+ * The grids below follow keymap order (the LED_LAYOUT macro), which is
+ * not quite the physical layout on the right edge:
  *   key_to_led — WS2812 chain index (0-78) at each key position
- *   key_col    — visual column (0-13) of each key
- *   key_row    — visual row (0-5) of each key
+ *   key_col    — physical column (0-14) of each key
+ *   key_row    — physical row (0-5) of each key
  *
+ * Keymap order (positions):
  *  Row 0:  ESC  F1   F2   F3   F4   F5   F6   F7   F8   F9   F10  F11  F12  PSCRN
  *  Row 1:  `    1    2    3    4    5    6    7    8    9    0    -    =    DEL
  *  Row 2:  TAB  Q    W    E    R    T    Y    U    I    O    P    [    ]    BKSP
  *  Row 3:  CAPS A    S    D    F    G    H    J    K    L    ;    '    \    ENTER
  *  Row 4:  LSFT NUHS Z    X    C    V    B    N    M    ,    .    /    UP   RSFT
  *  Row 5:  LCTL LGUI LALT           SPACE               RALT LEFT DOWN RGHT LOWER
+ *
+ * Physically the right edge is (top to bottom): ... F12 PSCRN DEL /
+ * ... = BKSP / ... ] ENTER (ISO, top) / ... \ ENTER / ... UP RSFT.
+ * So DEL sits in row 0 at column 14, and BKSP in row 1; the ISO Enter
+ * spans rows 2-3 and is given row 3. The grid is 15 columns wide
+ * (CONFIG_RGB_PRO_MATRIX_COLS=15).
  */
 
 #pragma once
@@ -43,21 +51,21 @@ const uint8_t key_to_led[] = LED_LAYOUT(
     75, 76, 77,         78,          0,  1,  2,  3,  4
 );
 
-/* --- Visual column per key --- */
+/* --- Physical column per key --- */
 const uint8_t key_col[] = LED_LAYOUT(
      0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13,
-     0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13,
+     0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 14,  /* DEL: col 14 */
      0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13,
      0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13,
      0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13,
      1,  2,  3,          6,          9, 10, 11, 12, 13
 );
 
-/* --- Visual row per key --- */
+/* --- Physical row per key --- */
 const uint8_t key_row[] = LED_LAYOUT(
      0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
-     1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,
-     2,  2,  2,  2,  2,  2,  2,  2,  2,  2,  2,  2,  2,  2,
+     1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  0,  /* DEL: top row */
+     2,  2,  2,  2,  2,  2,  2,  2,  2,  2,  2,  2,  2,  1,  /* BKSP: number row */
      3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,
      4,  4,  4,  4,  4,  4,  4,  4,  4,  4,  4,  4,  4,  4,
      5,  5,  5,          5,          5,  5,  5,  5,  5
